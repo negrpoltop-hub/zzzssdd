@@ -17,6 +17,9 @@ jobs:
           distribution: temurin
           java-version: '8'
 
+      - name: MCPBot mirror
+        run: echo "192.99.194.128 export.mcpbot.bspk.rs" | sudo tee -a /etc/hosts
+
       - name: Gradle 2.14.1
         uses: gradle/actions/setup-gradle@v3
         with:
