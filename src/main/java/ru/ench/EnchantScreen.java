@@ -92,7 +92,8 @@ public class EnchantScreen extends GuiScreen {
         Keyboard.enableRepeatEvents(true);
         buttonList.clear();
         list.clear();
-        for (Enchantment e : Enchantment.enchantmentsList) {
+        for (int i = 0; i < 256; i++) {
+            Enchantment e = Enchantment.getEnchantmentById(i);
             if (e != null) list.add(e);
         }
         cx = width / 2;
