@@ -64,6 +64,11 @@ public class EnchantScreen extends GuiScreen {
         this.parent = parent;
     }
 
+    @SuppressWarnings("unchecked")
+    static Map<Integer, Integer> ench(ItemStack st) {
+        return (Map<Integer, Integer>) EnchantmentHelper.getEnchantments(st);
+    }
+
     static String nameOf(int id) {
         String n = NAMES.get(id);
         if (n != null) return n;
@@ -175,7 +180,7 @@ public class EnchantScreen extends GuiScreen {
         }
         final int slot = p.inventory.currentItem;
         final UUID id = p.getUniqueID();
-        final int ench = selected.effectId;
+        final int enchId = selected.effectId;
         final int lvl = getLevel();
         srv.addScheduledTask(new Runnable() {
             @Override
@@ -184,17 +189,17 @@ public class EnchantScreen extends GuiScreen {
                 if (sp == null) return;
                 ItemStack st = sp.inventory.getStackInSlot(slot);
                 if (st == null) return;
-                change(st, ench, lvl, remove);
+                change(st, enchId, lvl, remove);
                 sp.inventory.markDirty();
                 sp.inventoryContainer.detectAndSendChanges();
             }
         });
-        status = remove ? "\u00a7aУбрано: " + nameOf(ench) : "\u00a7aНаложено: " + nameOf(ench) + " " + lvl;
+        status = remove ? "\u00a7aУбрано: " + nameOf(enchId) : "\u00a7aНаложено: " + nameOf(enchId) + " " + lvl;
     }
 
     /** Меняет зачарование и пересобирает плашки (по строке лора на каждое зачарование). */
     static void change(ItemStack st, int id, int lvl, boolean remove) {
-        Map<Integer, Integer> m = EnchantmentHelper.getEnchantments(st);
+        Map<Integer, Integer> m = ench(st);
         if (remove) m.remove(id);
         else m.put(id, lvl);
         EnchantmentHelper.setEnchantments(m, st);
@@ -262,7 +267,7 @@ public class EnchantScreen extends GuiScreen {
                     selected = list.get(i);
                     ItemStack held = mc.thePlayer != null ? mc.thePlayer.getHeldItem() : null;
                     if (held != null) {
-                        Integer cur = EnchantmentHelper.getEnchantments(held).get(selected.effectId);
+                        Integer cur = ench(held).get(selected.effectId);
                         if (cur != null) setLevel(cur);
                     }
                 }
@@ -292,7 +297,7 @@ public class EnchantScreen extends GuiScreen {
             fontRendererObj.drawString("\u00a77(пусто)", x3, top + 12, 0xFFFFFF);
         } else {
             int line = 0;
-            for (Map.Entry<Integer, Integer> en : EnchantmentHelper.getEnchantments(held).entrySet()) {
+            for (Map.Entry<Integer, Integer> en : ench(held).entrySet()) {
                 if (line >= 14) break;
                 fontRendererObj.drawString(colorOf(en.getKey()) + nameOf(en.getKey()) + " \u00a7f" + en.getValue(),
                         x3, top + 12 + line * 10, 0xFFFFFF);
